@@ -394,3 +394,58 @@ Created `docs/deployment-guide.md` containing:
 ### Current Status
 
 The Discord interface is operational and has been successfully tested using a private demonstration server. Full AI integration remains pending the Ollama container configuration and model selection.
+
+## December 1, 2026 - UVDesk Knowledgebase Documentation
+
+### Completed Tasks
+
+- Created `docs/uvdesk-knowledgebase.md`.
+- Defined the knowledgebase purpose, intended audience, and scope.
+- Established six proposed knowledgebase categories.
+- Documented UVDesk setup and configuration procedures.
+- Created eight student support articles.
+- Created eight instructor support articles.
+- Created nine troubleshooting articles.
+- Established knowledgebase maintenance procedures.
+- Documented maintenance responsibilities and recommended review schedules.
+- Created documentation and deployment validation checklists.
+- Added the UVDesk knowledgebase link to the project README.
+
+### Documentation Updates
+
+The UVDesk knowledgebase documentation includes:
+
+- Student application usage instructions.
+- Instructor configuration and management guidance.
+- Academic integrity and appropriate AI usage guidelines.
+- Application troubleshooting procedures.
+- Security and access control recommendations.
+- Documentation version control procedures.
+- Knowledgebase backup and recovery recommendations.
+- Proposed acceptance criteria.
+
+### Design Decisions
+
+- Maintain knowledgebase documentation in GitHub for version control.
+- Separate student-facing content from administrative documentation.
+- Use UVDesk as a support resource rather than an application runtime dependency.
+- Maintain consistency between the knowledgebase, README, and deployment guide.
+
+### Outstanding Tasks
+
+- Confirm access to the intended UVDesk installation.
+- Verify administrative permissions.
+- Review and approve knowledgebase articles.
+- Create knowledgebase categories in UVDesk.
+- Publish approved support articles.
+- Validate article visibility and access permissions.
+- Verify search functionality and documentation links.
+- Update technical articles following production AI integration testing.
+
+### Current Status
+
+The planned UVDesk knowledgebase documentation has been drafted and linked in the project README.
+
+Actual UVDesk implementation and validation remain pending access to the intended installation.
+
+No application source code changes were made during this documentation phase.

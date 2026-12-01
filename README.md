@@ -120,6 +120,8 @@ to prevent overloading the Ollama server.
 
 - [Deployment Guide](docs/deployment-guide.md) - Instructions for installing, configuring, deploying, testing, troubleshooting, and maintaining the CPT Discord Help Bot.
 
+- [UVDesk Knowledgebase](docs/uvdesk-knowledgebase.md) - Knowledgebase setup instructions, student and instructor support articles, troubleshooting, and maintenance procedures.
+
 The completed project will include installation, configuration, troubleshooting, and maintenance instructions. This will include instructions for connecting the Discord bot to the locally hosted Ollama server.
 
 Documentation will also be added to the UVDesk knowledgebase to help future students and administrators maintain and expand the bot.
