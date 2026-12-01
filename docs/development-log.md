@@ -334,3 +334,63 @@ Added 12 automated tests covering:
 ### Status
 
 Channel restriction implementation and automated testing completed. Live integration testing remains pending.
+
+## December 1, 2026 - Discord Integration and Deployment Documentation
+
+### Completed Tasks
+
+- Created a private Discord server for application testing and demonstration.
+- Registered the CPT Help Bot through the Discord Developer Portal.
+- Configured the required gateway intents and bot permissions.
+- Installed the bot on the testing server.
+- Created a designated Discord channel for testing.
+- Configured the Discord bot token and channel ID using the private `.env` file.
+- Successfully connected the Python application to Discord.
+- Verified live Discord message handling.
+- Verified test mode responses.
+- Verified per-user request cooldown functionality.
+- Created the deployment guide.
+- Added the deployment guide link to the README.
+
+### Testing Results
+
+| Test | Result |
+|---|---|
+| Discord authentication | Passed |
+| Discord gateway connection | Passed |
+| Bot online status | Passed |
+| Student question processing | Passed |
+| Test mode response | Passed |
+| Request cooldown | Passed |
+
+### Documentation Updates
+
+Created `docs/deployment-guide.md` containing:
+
+- Required technologies and system requirements.
+- Discord server and application configuration.
+- Bot permissions and token security.
+- Authorized channel configuration.
+- Windows and Linux installation procedures.
+- Python virtual environment setup.
+- Environment variable configuration.
+- Application startup procedures.
+- Automated and manual testing procedures.
+- Proposed systemd deployment configuration.
+- Security and maintenance recommendations.
+- Troubleshooting procedures.
+
+### Outstanding Tasks
+
+- Integrate Alan's Docker Compose configuration.
+- Finalize Ollama model selection.
+- Complete Docker and Ollama deployment documentation.
+- Perform live AI integration testing.
+- Verify production channel restrictions.
+- Verify live concurrent request protection.
+- Validate persistent Linux deployment.
+- Complete UVDesk knowledgebase documentation.
+
+### Current Status
+
+The Discord interface is operational and has been successfully tested using a private demonstration server. Full AI integration remains pending the Ollama container configuration and model selection.
