@@ -79,8 +79,44 @@ def get_max_concurrent_requests():
 
         return default_limit
 
+# Read and validate allowed Discord channel IDs
+def get_allowed_channel_ids():
+    # Read the channel IDs from the environment
+    raw_channel_ids = os.getenv("ALLOWED_CHANNEL_IDS", "")
+
+    # Store valid channel IDs
+    allowed_channels = set()
+
+    # Process each comma-separated channel ID
+    for value in raw_channel_ids.split(","):
+        value = value.strip()
+
+        # Skip empty values
+        if not value:
+            continue
+
+        try:
+            channel_id = int(value)
+
+            # Discord channel IDs must be positive integers
+            if channel_id <= 0:
+                raise ValueError
+
+            allowed_channels.add(channel_id)
+
+        except ValueError:
+            logger.warning(
+                "Invalid Discord channel ID configuration: %s",
+                value
+            )
+
+    return allowed_channels
+
 # Configure the validated concurrent request limit
 MAX_CONCURRENT_REQUESTS = get_max_concurrent_requests()
+
+# Load the authorized Discord channel IDs
+ALLOWED_CHANNEL_IDS = get_allowed_channel_ids()
 
 # Track the last AI request time for each student
 user_cooldowns = {}
@@ -111,6 +147,15 @@ def register_active_request(user_id):
 # Release a completed or failed AI request
 def release_active_request(user_id):
     active_requests.discard(user_id)
+
+# Check whether a Discord channel is authorized
+def is_channel_allowed(channel_id):
+    # Allow unrestricted access during test mode
+    if TEST_MODE:
+        return True
+
+    # Check whether the channel is authorized
+    return channel_id in ALLOWED_CHANNEL_IDS
 
 # Check the remaining cooldown time for a student
 def get_remaining_cooldown(user_id):
@@ -346,6 +391,14 @@ async def on_message(message):
     if message.content == "!ask" or message.content.startswith("!ask "):
         # Remove the command and extract the question
         question = message.content[5:].strip()
+
+        # Ignore requests from unauthorized Discord channels
+        if not is_channel_allowed(message.channel.id):
+            logger.debug(
+            "Ignoring request from unauthorized channel: %s",
+            message.channel.id
+            )
+            return
 
         # Check if the student provided a question
         if not question:

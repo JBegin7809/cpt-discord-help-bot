@@ -17,6 +17,8 @@ from bot import (
     can_accept_request,
     register_active_request,
     release_active_request, 
+    get_allowed_channel_ids,
+    is_channel_allowed,
 )
 
 
@@ -103,11 +105,13 @@ async def test_ai_integration():
     message.author = MagicMock()
     message.content = "!ask What is Python?"
     message.channel.send = AsyncMock()
+    message.channel.id = 123456789
 
     # Simulate an AI response without contacting Ollama
     with (
         patch.object(type(client), "user", new=MagicMock()),
         patch("bot.TEST_MODE", False),
+        patch("bot.ALLOWED_CHANNEL_IDS", {123456789}),
         patch(
             "bot.get_ollama_response",
             return_value="Python is a programming language."
@@ -128,11 +132,13 @@ async def test_ai_error():
     message.author = MagicMock()
     message.content = "!ask What is Python?"
     message.channel.send = AsyncMock()
+    message.channel.id = 123456789
 
     # Simulate an unexpected AI error
     with (
         patch.object(type(client), "user", new=MagicMock()),
         patch("bot.TEST_MODE", False),
+        patch("bot.ALLOWED_CHANNEL_IDS", {123456789}),
         patch(
             "bot.get_ollama_response",
             side_effect=RuntimeError("Simulated AI failure")
@@ -173,6 +179,7 @@ async def test_long_ai_response():
     message.author = MagicMock()
     message.content = "!ask Explain Python programming"
     message.channel.send = AsyncMock()
+    message.channel.id = 123456789
 
     # Simulate a long AI response
     long_response = "A" * 4500
@@ -180,6 +187,7 @@ async def test_long_ai_response():
     with (
         patch.object(type(client), "user", new=MagicMock()),
         patch("bot.TEST_MODE", False),
+        patch("bot.ALLOWED_CHANNEL_IDS", {123456789}),
         patch("bot.get_ollama_response", return_value=long_response)
     ):
         await client.on_message(message)
@@ -199,11 +207,13 @@ async def test_empty_ai_response():
     message.author = MagicMock()
     message.content = "!ask What is Python?"
     message.channel.send = AsyncMock()
+    message.channel.id = 123456789
 
     # Simulate an empty AI response
     with (
         patch.object(type(client), "user", new=MagicMock()),
         patch("bot.TEST_MODE", False),
+        patch("bot.ALLOWED_CHANNEL_IDS", {123456789}),
         patch("bot.get_ollama_response", return_value="")
     ):
         await client.on_message(message)
@@ -446,21 +456,22 @@ async def test_markdown_integration():
     message.author = MagicMock()
     message.content = "!ask How does Python print work?"
     message.channel.send = AsyncMock()
+    message.channel.id = 123456789
 
     # Create a long Markdown AI response
     code = 'print("Hello, world!")\n' * 200
     response = "```python\n" + code + "```"
 
     # Simulate the Discord bot and AI response
-    with patch.object(
-        type(client), "user", new_callable=lambda: MagicMock()
-    ), patch(
-        "bot.TEST_MODE", False
-    ), patch(
-        "bot.get_ollama_response", return_value=response
+    with (
+        patch.object(
+            type(client), "user", new_callable=lambda: MagicMock()
+        ),
+        patch("bot.TEST_MODE", False),
+        patch("bot.ALLOWED_CHANNEL_IDS", {123456789}),
+        patch("bot.get_ollama_response", return_value=response)
     ):
         await client.on_message(message)
-
     # Retrieve the messages sent to Discord
     chunks = [
         call.args[0]
@@ -493,6 +504,7 @@ async def test_typing_indicator():
     message.author = MagicMock()
     message.content = "!ask What is Python?"
     message.channel.send = AsyncMock()
+    message.channel.id = 123456789
 
     # Create a simulated typing context manager
     typing_context = MagicMock()
@@ -502,13 +514,16 @@ async def test_typing_indicator():
     message.channel.typing.return_value = typing_context
 
     # Simulate the Discord bot and AI response
-    with patch.object(
-        type(client), "user", new_callable=lambda: MagicMock()
-    ), patch(
-        "bot.TEST_MODE", False
-    ), patch(
-        "bot.get_ollama_response",
-        return_value="Python is a programming language."
+    with (
+        patch.object(
+            type(client), "user", new_callable=lambda: MagicMock()
+        ),
+        patch("bot.TEST_MODE", False),
+        patch("bot.ALLOWED_CHANNEL_IDS", {123456789}),
+        patch(
+            "bot.get_ollama_response",
+            return_value="Python is a programming language."
+        )
     ):
         await client.on_message(message)
 
@@ -533,6 +548,7 @@ async def test_typing_indicator_error():
     message.author = MagicMock()
     message.content = "!ask What is Python?"
     message.channel.send = AsyncMock()
+    message.channel.id = 123456789
 
     # Create a simulated typing context manager
     typing_context = MagicMock()
@@ -542,13 +558,16 @@ async def test_typing_indicator_error():
     message.channel.typing.return_value = typing_context
 
     # Simulate an unexpected AI failure
-    with patch.object(
-        type(client), "user", new_callable=lambda: MagicMock()
-    ), patch(
-        "bot.TEST_MODE", False
-    ), patch(
-        "bot.get_ollama_response",
-        side_effect=RuntimeError("Simulated AI failure")
+    with (
+        patch.object(
+            type(client), "user", new_callable=lambda: MagicMock()
+        ),
+        patch("bot.TEST_MODE", False),
+        patch("bot.ALLOWED_CHANNEL_IDS", {123456789}),
+        patch(
+            "bot.get_ollama_response",
+            side_effect=RuntimeError("Simulated AI failure")
+        )
     ):
         await client.on_message(message)
 
@@ -968,16 +987,20 @@ async def test_request_busy_response():
     message.author.id = 1002
     message.content = "!ask What is Python?"
     message.channel.send = AsyncMock()
+    message.channel.id = 123456789
 
     # Simulate an AI server at maximum capacity
-    with patch("bot.active_requests", {1001}), patch(
-        "bot.MAX_CONCURRENT_REQUESTS", 1
-    ), patch("bot.TEST_MODE", False), patch.dict(
-        user_cooldowns, {}, clear=True
-    ), patch.object(
-        type(client), "user", new_callable=lambda: MagicMock()
-    ), patch("bot.get_ollama_response") as mock_ai:
-
+    with (
+        patch("bot.active_requests", {1001}),
+        patch("bot.MAX_CONCURRENT_REQUESTS", 1),
+        patch("bot.TEST_MODE", False),
+        patch("bot.ALLOWED_CHANNEL_IDS", {123456789}),
+        patch.dict(user_cooldowns, {}, clear=True),
+        patch.object(
+            type(client), "user", new_callable=lambda: MagicMock()
+        ),
+        patch("bot.get_ollama_response") as mock_ai
+    ):
         # Process the student's request
         await client.on_message(message)
 
@@ -1003,17 +1026,21 @@ async def test_request_duplicate_response():
     message.author.id = 1001
     message.content = "!ask What is Python?"
     message.channel.send = AsyncMock()
+    message.channel.id = 123456789
 
     # Simulate a student with an active AI request
-    with patch("bot.active_requests", {1001}), patch(
-        "bot.MAX_CONCURRENT_REQUESTS", 2
-    ), patch("bot.TEST_MODE", False), patch.dict(
-        user_cooldowns, {}, clear=True
-    ), patch.object(
-        type(client), "user", new_callable=lambda: MagicMock()
-    ), patch("bot.get_ollama_response") as mock_ai:
-
-        # Process the student's duplicate request
+    with (
+        patch("bot.active_requests", {1001}),
+        patch("bot.MAX_CONCURRENT_REQUESTS", 2),
+        patch("bot.TEST_MODE", False),
+        patch("bot.ALLOWED_CHANNEL_IDS", {123456789}),
+        patch.dict(user_cooldowns, {}, clear=True),
+        patch.object(
+            type(client), "user", new_callable=lambda: MagicMock()
+        ),
+        patch("bot.get_ollama_response") as mock_ai
+    ):
+        # Process the student's request
         await client.on_message(message)
 
         # Verify that the duplicate request was rejected
@@ -1037,18 +1064,21 @@ async def test_request_cleanup_success():
     message.author.id = 1001
     message.content = "!ask What is Python?"
     message.channel.send = AsyncMock()
+    message.channel.id = 123456789
     message.channel.typing.return_value = MagicMock()
 
     # Isolate active requests and simulate a successful AI response
-    with patch("bot.active_requests", set()) as requests, patch(
-        "bot.MAX_CONCURRENT_REQUESTS", 1
-    ), patch("bot.TEST_MODE", False), patch.dict(
-        user_cooldowns, {}, clear=True
-    ), patch.object(
-        type(client), "user", new_callable=lambda: MagicMock()
-    ), patch(
-        "bot.get_ollama_response"
-    ) as mock_ai:
+    with (
+        patch("bot.active_requests", set()) as requests,
+        patch("bot.MAX_CONCURRENT_REQUESTS", 1),
+        patch("bot.TEST_MODE", False),
+        patch("bot.ALLOWED_CHANNEL_IDS", {123456789}),
+        patch.dict(user_cooldowns, {}, clear=True),
+        patch.object(
+            type(client), "user", new_callable=lambda: MagicMock()
+        ),
+        patch("bot.get_ollama_response") as mock_ai
+    ):
 
         # Configure the simulated asynchronous typing indicator
         message.channel.typing.return_value.__aenter__ = AsyncMock()
@@ -1088,18 +1118,21 @@ async def test_request_cleanup_failure():
     message.author.id = 1001
     message.content = "!ask What is Python?"
     message.channel.send = AsyncMock()
+    message.channel.id = 123456789
     message.channel.typing.return_value = MagicMock()
 
     # Isolate active requests and simulate an AI failure
-    with patch("bot.active_requests", set()) as requests, patch(
-        "bot.MAX_CONCURRENT_REQUESTS", 1
-    ), patch("bot.TEST_MODE", False), patch.dict(
-        user_cooldowns, {}, clear=True
-    ), patch.object(
-        type(client), "user", new_callable=lambda: MagicMock()
-    ), patch(
-        "bot.get_ollama_response"
-    ) as mock_ai:
+    with (
+        patch("bot.active_requests", set()) as requests,
+        patch("bot.MAX_CONCURRENT_REQUESTS", 1),
+        patch("bot.TEST_MODE", False),
+        patch("bot.ALLOWED_CHANNEL_IDS", {123456789}),
+        patch.dict(user_cooldowns, {}, clear=True),
+        patch.object(
+            type(client), "user", new_callable=lambda: MagicMock()
+        ),
+        patch("bot.get_ollama_response") as mock_ai
+    ):
 
         # Configure the simulated asynchronous typing indicator
         message.channel.typing.return_value.__aenter__ = AsyncMock()
@@ -1139,18 +1172,21 @@ async def test_request_cleanup_empty():
     message.author.id = 1001
     message.content = "!ask What is Python?"
     message.channel.send = AsyncMock()
+    message.channel.id = 123456789
     message.channel.typing.return_value = MagicMock()
 
     # Isolate active requests and simulate an empty AI response
-    with patch("bot.active_requests", set()) as requests, patch(
-        "bot.MAX_CONCURRENT_REQUESTS", 1
-    ), patch("bot.TEST_MODE", False), patch.dict(
-        user_cooldowns, {}, clear=True
-    ), patch.object(
-        type(client), "user", new_callable=lambda: MagicMock()
-    ), patch(
-        "bot.get_ollama_response"
-    ) as mock_ai:
+    with (
+        patch("bot.active_requests", set()) as requests,
+        patch("bot.MAX_CONCURRENT_REQUESTS", 1),
+        patch("bot.TEST_MODE", False),
+        patch("bot.ALLOWED_CHANNEL_IDS", {123456789}),
+        patch.dict(user_cooldowns, {}, clear=True),
+        patch.object(
+            type(client), "user", new_callable=lambda: MagicMock()
+        ),
+        patch("bot.get_ollama_response") as mock_ai
+    ):
 
         # Configure the simulated asynchronous typing indicator
         message.channel.typing.return_value.__aenter__ = AsyncMock()
@@ -1225,6 +1261,193 @@ def test_max_concurrent_requests_missing():
 
     print("PASS: Missing maximum concurrent request configuration")
 
+# Test configuration with a single authorized channel
+def test_allowed_channel_ids_single():
+    with patch.dict(
+        "os.environ",
+        {"ALLOWED_CHANNEL_IDS": "123456789"}
+    ):
+        result = get_allowed_channel_ids()
+
+    # Verify that the channel ID is returned correctly
+    assert result == {123456789}
+    assert isinstance(result, set)
+
+    print("PASS: Single allowed channel ID is loaded correctly")
+
+# Test configuration with multiple authorized channels
+def test_allowed_channel_ids_multiple():
+    with patch.dict(
+        "os.environ",
+        {"ALLOWED_CHANNEL_IDS": "123456789,987654321"}
+    ):
+        result = get_allowed_channel_ids()
+
+    # Verify that both channel IDs are returned correctly
+    assert result == {123456789, 987654321}
+    assert len(result) == 2
+
+    print("PASS: Multiple allowed channel IDs are loaded correctly")
+
+# Test configuration with duplicate channel IDs
+def test_allowed_channel_ids_duplicates():
+    with patch.dict(
+        "os.environ",
+        {"ALLOWED_CHANNEL_IDS": "123456789,123456789,987654321"}
+    ):
+        result = get_allowed_channel_ids()
+
+    # Verify that duplicate channel IDs are removed
+    assert result == {123456789, 987654321}
+    assert len(result) == 2
+
+    print("PASS: Duplicate allowed channel IDs are removed correctly")
+
+# Test configuration with whitespace around channel IDs
+def test_allowed_channel_ids_whitespace():
+    with patch.dict(
+        "os.environ",
+        {"ALLOWED_CHANNEL_IDS": " 123456789 , 987654321 "}
+    ):
+        result = get_allowed_channel_ids()
+
+    # Verify that whitespace is removed correctly
+    assert result == {123456789, 987654321}
+    assert len(result) == 2
+
+    print("PASS: Whitespace in allowed channel IDs is handled correctly")
+
+# Test configuration with invalid channel IDs
+def test_allowed_channel_ids_invalid():
+    with patch.dict(
+        "os.environ",
+        {"ALLOWED_CHANNEL_IDS": "abc,-123,0,1.5,123456789"}
+    ):
+        result = get_allowed_channel_ids()
+
+    # Verify that invalid channel IDs are ignored
+    assert result == {123456789}
+    assert len(result) == 1
+
+    print("PASS: Invalid allowed channel IDs are handled correctly")
+
+# Test missing allowed channel configuration
+def test_allowed_channel_ids_missing():
+    with patch.dict("os.environ", {}, clear=True):
+        result = get_allowed_channel_ids()
+
+    # Verify that missing configuration returns an empty set
+    assert result == set()
+    assert isinstance(result, set)
+
+    print("PASS: Missing allowed channel configuration is handled correctly")
+
+# Test access from an authorized Discord channel
+def test_authorized_channel_access():
+    with (
+        patch("bot.TEST_MODE", False),
+        patch("bot.ALLOWED_CHANNEL_IDS", {123456789, 987654321})
+    ):
+        # Verify that both authorized channels are accepted
+        assert is_channel_allowed(123456789) is True
+        assert is_channel_allowed(987654321) is True
+
+    print("PASS: Authorized Discord channels are accepted correctly")
+
+# Test access from an unauthorized Discord channel
+def test_unauthorized_channel_access():
+    with (
+        patch("bot.TEST_MODE", False),
+        patch("bot.ALLOWED_CHANNEL_IDS", {123456789, 987654321})
+    ):
+        # Verify that unauthorized channels are rejected
+        assert is_channel_allowed(555555555) is False
+
+    print("PASS: Unauthorized Discord channels are rejected correctly")
+
+# Test access when no authorized channels are configured
+def test_empty_channel_configuration():
+    with (
+        patch("bot.TEST_MODE", False),
+        patch("bot.ALLOWED_CHANNEL_IDS", set())
+    ):
+        # Verify that all channels are rejected
+        assert is_channel_allowed(123456789) is False
+        assert is_channel_allowed(987654321) is False
+
+    print("PASS: Empty channel configuration rejects all channels")
+
+# Test channel authorization during test mode
+def test_channel_test_mode_bypass():
+    with (
+        patch("bot.TEST_MODE", True),
+        patch("bot.ALLOWED_CHANNEL_IDS", set())
+    ):
+        # Verify that test mode bypasses channel restrictions
+        assert is_channel_allowed(123456789) is True
+        assert is_channel_allowed(555555555) is True
+
+    print("PASS: Test mode bypasses channel restrictions correctly")
+
+# Test that unauthorized requests never reach the AI
+async def test_unauthorized_request_integration():
+    # Create a simulated student question
+    message = MagicMock()
+    message.author = MagicMock()
+    message.author.id = 1001
+    message.content = "!ask What is Python?"
+    message.channel.send = AsyncMock()
+    message.channel.id = 555555555
+
+    # Simulate an unauthorized Discord channel
+    with (
+        patch("bot.TEST_MODE", False),
+        patch("bot.ALLOWED_CHANNEL_IDS", {123456789}),
+        patch.dict(user_cooldowns, {}, clear=True),
+        patch.object(
+            type(client), "user", new_callable=lambda: MagicMock()
+        ),
+        patch("bot.get_ollama_response") as mock_ai
+    ):
+        # Process the unauthorized request
+        await client.on_message(message)
+
+        # Verify that the request is silently ignored
+        mock_ai.assert_not_called()
+        message.channel.send.assert_not_awaited()
+
+    print("PASS: Unauthorized requests never reach the AI")
+
+# Test that unauthorized requests do not trigger cooldowns
+async def test_unauthorized_request_cooldown():
+    # Create a simulated student question
+    message = MagicMock()
+    message.author = MagicMock()
+    message.author.id = 1001
+    message.content = "!ask What is Python?"
+    message.channel.send = AsyncMock()
+    message.channel.id = 555555555
+
+    # Simulate an unauthorized Discord channel
+    with (
+        patch("bot.TEST_MODE", False),
+        patch("bot.ALLOWED_CHANNEL_IDS", {123456789}),
+        patch.dict(user_cooldowns, {}, clear=True),
+        patch.object(
+            type(client), "user", new_callable=lambda: MagicMock()
+        ),
+        patch("bot.get_ollama_response") as mock_ai
+    ):
+        # Process the unauthorized request
+        await client.on_message(message)
+
+        # Verify that no cooldown was recorded
+        assert 1001 not in user_cooldowns
+        mock_ai.assert_not_called()
+        message.channel.send.assert_not_awaited()
+
+    print("PASS: Unauthorized requests do not trigger cooldowns")
+
 # Run all automated tests
 if __name__ == "__main__":
     asyncio.run(test_ask_command())
@@ -1272,3 +1495,15 @@ if __name__ == "__main__":
     test_max_concurrent_requests_valid()
     test_max_concurrent_requests_invalid()
     test_max_concurrent_requests_missing()
+    test_allowed_channel_ids_single()
+    test_allowed_channel_ids_multiple()
+    test_allowed_channel_ids_duplicates()
+    test_allowed_channel_ids_whitespace()
+    test_allowed_channel_ids_invalid()
+    test_allowed_channel_ids_missing()
+    test_authorized_channel_access()
+    test_unauthorized_channel_access()
+    test_empty_channel_configuration()
+    test_channel_test_mode_bypass()
+    asyncio.run(test_unauthorized_request_integration())
+    asyncio.run(test_unauthorized_request_cooldown())

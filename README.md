@@ -42,6 +42,7 @@ Development will begin after the project proposal has been approved.
 - Prevent overlapping AI requests from individual students.
 - Automatically release active request slots after AI processing.
 - Automated testing to verify bot functionality and error handling.
+- Discord channel restrictions to limit AI requests to authorized channels.
 
 ### Optional Features
 
@@ -64,6 +65,27 @@ If time permits, we would like to add support for different locally hosted model
 The bot uses a `.env` file to manage credentials and
 configuration settings. An `.env.example` file is provided
 as a configuration template.
+
+### Discord Channel Restrictions
+
+The bot supports restricting AI requests to designated Discord channels using the `ALLOWED_CHANNEL_IDS` environment variable.
+
+Example configuration:
+
+```env
+ALLOWED_CHANNEL_IDS=123456789,987654321
+```
+
+- Supports one or multiple comma-separated Discord channel IDs.
+- Automatically removes duplicate channel IDs.
+- Ignores invalid channel IDs and records configuration warnings.
+- Silently ignores requests from unauthorized channels.
+- Prevents unauthorized requests from reaching Ollama or triggering user cooldowns.
+- Rejects all channel requests in production mode if no valid channel IDs are configured.
+- Bypasses channel restrictions when `TEST_MODE=true`.
+- Requires a bot restart after configuration changes.
+
+Replace the example channel IDs with the actual authorized Discord channel IDs before deployment.
 
 ### Request Cooldown
 

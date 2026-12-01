@@ -277,3 +277,60 @@ All existing regression tests continue to pass.
 - Live Ollama integration testing.
 - Evaluate concurrent request limits on the school's AI server.
 - Review background-thread cancellation handling.
+
+## December 1, 2026 - Discord Channel Restrictions
+
+### Changes Implemented
+
+- Added the `ALLOWED_CHANNEL_IDS` environment variable to `.env` and `.env.example`.
+- Created the `get_allowed_channel_ids()` function to load and validate authorized Discord channel IDs.
+- Created the `is_channel_allowed()` function to verify channel authorization.
+- Integrated channel authorization into the Discord message handler.
+- Added support for multiple authorized channels.
+- Added configuration validation and warning messages.
+- Implemented silent rejection of unauthorized requests.
+- Prevented unauthorized requests from reaching Ollama or triggering user cooldowns.
+- Configured production mode to reject requests when no valid channel IDs are provided.
+- Maintained unrestricted channel access during test mode.
+
+### Testing
+
+Added 12 automated tests covering:
+
+- Single channel ID validation.
+- Multiple channel IDs validation.
+- Duplicate channel IDs.
+- Whitespace handling.
+- Invalid channel IDs.
+- Missing channel configuration.
+- Authorized channel access.
+- Unauthorized channel rejection.
+- Empty channel configuration.
+- Test mode bypass.
+- Unauthorized request integration.
+- Unauthorized request cooldown protection.
+
+### Test Results
+
+- Previous automated tests: 45
+- New automated tests: 12
+- Total automated tests: 57
+- Passing tests: 57
+- Failed tests: 0
+- Exit code: 0
+
+### Documentation
+
+- Updated `README.md` with channel restriction features and configuration instructions.
+- Updated `.env.example` with the new configuration variable.
+
+### Outstanding Items
+
+- Obtain the Discord bot token from the instructor.
+- Obtain the authorized Discord channel ID.
+- Verify channel restrictions in the live Discord environment.
+- Test integration with the school's local Ollama server.
+
+### Status
+
+Channel restriction implementation and automated testing completed. Live integration testing remains pending.
