@@ -19,5 +19,5 @@ volumes:
 
 networks:
   llm_net:
-    name: llm_net
+    name: llm_project_net
     driver: bridge
