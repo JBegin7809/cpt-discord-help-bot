@@ -18,14 +18,14 @@ logger = logging.getLogger(__name__)
 load_dotenv()
 
 # Ollama configuration
-OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
+OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://project_ollama:11434")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "")
 
 
 # Create the Ollama API client
 ollama_client = Client(
     host=OLLAMA_HOST,
-    timeout=30.0
+    timeout=120.0
 )
 
 # Send a question to Ollama and return the AI response

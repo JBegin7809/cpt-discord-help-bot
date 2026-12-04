@@ -481,74 +481,65 @@ chmod 600 .env
 
 The `.env.example` file should remain in the repository as a configuration template without confidential credentials.
 
-## 7. Docker and Ollama Setup
+## 7. Install Docker 
+
+Documentation on installing Docker can be found here: https://docs.docker.com/engine/install/binaries/ 
+
+## 8. Starting the Container
 
 This section will provide instructions for installing, configuring, and running the Ollama AI server using Docker Compose.
 
-**Status:** Pending final Docker Compose configuration and AI model selection.
+Pull the project repository onto your host machine. Run the following commands while in the projects directory configure and deploy the container.
 
-## 8. Starting the Application
-
-### 8.1 Pre-Startup Checklist
-
-Before starting the application, verify the following:
-
-- Python and Git are installed.
-- The project repository has been downloaded.
-- The Python virtual environment has been created and activated.
-- All required Python dependencies are installed.
-- The `.env` file has been created and configured.
-- A valid Discord bot token is configured.
-- The bot has been installed on the intended Discord server.
-- Message Content Intent is enabled.
-- The required Discord channel permissions are configured.
-- Ollama is running and accessible when using production mode.
-
-### 8.2 Start the Discord Bot
-
-Navigate to the project directory and activate the Python virtual environment.
-
-Start the application:
+Validates configuration:
 
 ```bash
-python bot.py
+docker compose config
 ```
 
-### 8.3 Verify Successful Startup
+Alter the variables in the .env file to fit your needs. Pay attention to:
 
-The terminal should display logging messages confirming that the bot has successfully connected to Discord.
+DISCORD_TOKEN: set so the bot has access to the channel.
+OLLAMA_MODEL: set to the model you intend to use. This tells the Python program which model to call in it's requests.
+TEST_MODE: set to false if you do not need to check the functionality of the script itself.
 
-Example output:
+Once these are validated, you can build the container. Note that if you change anything in the .env or program, you must pull down the container, rebuild the 'bot' service, and put the container back up. 
 
-```text
-INFO - Discord bot connected successfully
-INFO - Logged in as: CPT Help Bot
+Builds Python service for container:
+
+```bash
+docker compose build bot
 ```
 
-Open Discord and verify that the bot is online.
+Pull the Ollama image off of the internet:
 
-Warnings related to optional voice dependencies do not prevent the current text-based bot from operating.
-
-### 8.4 Stop the Application
-
-To stop the application when running interactively, press:
-
-```text
-Ctrl + C
+```bash
+docker compose pull
 ```
 
-The bot will disconnect from Discord and appear offline.
+Run the container:
+```bash
+docker compose up
+```
 
-### 8.5 Restart the Application
+Now the bot and Ollama instances are running. To install a model of your choice in Ollama, run this:
 
-Restart the application after modifying environment variables or updating the application code.
+```bash
+docker compose exec project_ollama ollama pull <model of your choice>
+```
 
-1. Stop the running application.
-2. Save any configuration changes.
-3. Verify that the virtual environment is active.
-4. Run `python bot.py` again.
+Validate the installation with Ollama list:
 
-The terminal must remain running while the application is operating interactively. Instructions for persistent Linux deployment are provided in a later section.
+```bash
+docker compose exec project_ollama ollama list
+```
+
+This service will now run in the background as long as the system is running. The use the following command to disable the container:
+
+```bash
+docker compose down
+```
+
 
 ## 9. Application Testing
 
@@ -682,130 +673,10 @@ Configure `MAX_CONCURRENT_REQUESTS=1` and restart the application in production 
 
 Complete all pending integration tests before production deployment.
 
-## 10. Persistent Linux Deployment
 
-For production deployment, the Discord bot should run as a background service rather than requiring an open terminal session.
+## 10. Security and Maintenance
 
-On Linux systems that support systemd, the application can be configured as a system service.
-
-### 10.1 Deployment Preparation
-
-Before configuring the service:
-
-- Complete the application installation.
-- Install all required Python dependencies.
-- Configure the `.env` file.
-- Verify Discord and Ollama connectivity.
-- Complete automated and live integration testing.
-- Create or designate a non-root service account.
-
-### 10.2 Create a Systemd Service
-
-Create a service configuration file:
-
-```bash
-sudo nano /etc/systemd/system/cpt-help-bot.service
-```
-
-Add the following configuration:
-
-```ini
-[Unit]
-Description=CPT Discord Help Bot
-Wants=network-online.target
-After=network-online.target
-
-[Service]
-Type=simple
-User=cptbot
-Group=cptbot
-WorkingDirectory=/opt/cpt-discord-help-bot
-ExecStart=/opt/cpt-discord-help-bot/.venv/bin/python /opt/cpt-discord-help-bot/bot.py
-Restart=on-failure
-RestartSec=10
-
-[Install]
-WantedBy=multi-user.target
-```
-
-The service account, group, and installation directory are examples. Replace these values with the actual deployment configuration.
-
-Ensure that the service account exists and has permission to access the application directory, Python virtual environment, and private `.env` file.
-
-### 10.3 Enable and Start the Service
-
-Reload the systemd configuration:
-
-```bash
-sudo systemctl daemon-reload
-```
-
-Enable the service to start automatically when the system boots:
-
-```bash
-sudo systemctl enable cpt-help-bot.service
-```
-
-Start the service:
-
-```bash
-sudo systemctl start cpt-help-bot.service
-```
-
-### 10.4 Verify Service Status
-
-```bash
-sudo systemctl status cpt-help-bot.service
-```
-
-Verify that the service reports an active and running status and that the bot appears online in Discord.
-
-### 10.5 Service Management
-
-| Operation | Command |
-|---|---|
-| Start | `sudo systemctl start cpt-help-bot` |
-| Stop | `sudo systemctl stop cpt-help-bot` |
-| Restart | `sudo systemctl restart cpt-help-bot` |
-| Check status | `sudo systemctl status cpt-help-bot` |
-| Enable automatic startup | `sudo systemctl enable cpt-help-bot` |
-| Disable automatic startup | `sudo systemctl disable cpt-help-bot` |
-
-### 10.6 View Application Logs
-
-View service logs:
-
-```bash
-sudo journalctl -u cpt-help-bot.service
-```
-
-Monitor service logs in real time:
-
-```bash
-sudo journalctl -u cpt-help-bot.service -f
-```
-
-View the most recent 50 log entries:
-
-```bash
-sudo journalctl -u cpt-help-bot.service -n 50
-```
-
-### 10.7 Deployment Considerations
-
-- Run the application using a non-root service account.
-- Protect confidential environment variables.
-- Ensure that the Ollama server is accessible from the deployment system.
-- Restart the service after configuration or application updates.
-- Monitor service logs for errors.
-- Avoid running multiple instances of the bot using the same token.
-- Verify that the hosting environment remains active when unattended.
-
-**Validation Status:** This systemd configuration is a proposed production deployment method and requires verification on the target Linux server.
-
-## 11. Security and Maintenance
-
-### 11.1 Application Security
+### 10.1 Application Security
 
 The following security practices should be followed when deploying and maintaining the application:
 
@@ -820,7 +691,7 @@ The following security practices should be followed when deploying and maintaini
 - Restrict Ollama network access to authorized systems.
 - Avoid exposing the Ollama API directly to the public internet.
 
-### 11.2 Update the Application
+### 10.2 Update the Application
 
 Before updating the application, review the repository changes and securely back up the existing configuration.
 
@@ -858,7 +729,7 @@ python test_bot.py
 
 Review the test results before restarting the application.
 
-### 11.3 Routine Maintenance
+### 10.3 Routine Maintenance
 
 | Maintenance Task | Recommended Frequency |
 |---|---|
@@ -873,7 +744,7 @@ Review the test results before restarting the application.
 | Back up configuration | Before application updates |
 | Review deployment documentation | After configuration changes |
 
-### 11.4 Configuration Backup
+### 10.4 Configuration Backup
 
 Maintain secure backups of the following deployment information:
 
@@ -887,7 +758,7 @@ Backups containing confidential credentials must be protected from unauthorized 
 
 Application source code and documentation are maintained in the GitHub repository.
 
-### 11.5 Resource Monitoring
+### 10.5 Resource Monitoring
 
 Monitor the following system resources during application operation:
 
@@ -902,7 +773,7 @@ Monitor the following system resources during application operation:
 
 Adjust the request cooldown and concurrent request limits according to available system resources and student demand.
 
-### 11.6 Security Incident Response
+### 10.6 Security Incident Response
 
 If a security incident or credential exposure occurs:
 
@@ -916,43 +787,15 @@ If a security incident or credential exposure occurs:
 8. Restart the application after resolving the issue.
 9. Document the incident and corrective actions.
 
-### 11.7 Maintenance Documentation
+### 10.7 Maintenance Documentation
 
 Record significant application changes, configuration updates, resolved issues, and testing results in the project development log.
 
 Update the deployment guide whenever installation procedures, dependencies, configuration requirements, or deployment methods change.
 
-## 12. Troubleshooting
+## 11. Troubleshooting
 
-### 12.1 Python Command Not Recognized
-
-**Possible causes:**
-
-- Python is not installed.
-- Python is not included in the system PATH.
-- The Python virtual environment is not activated.
-
-**Resolution:**
-
-Verify the Python installation, check the system PATH, and activate the virtual environment.
-
-### 12.2 Missing Python Dependencies
-
-**Possible causes:**
-
-- Required dependencies were not installed.
-- The incorrect Python environment is active.
-
-**Resolution:**
-
-Activate the virtual environment and run:
-
-```bash
-python -m pip install -r requirements.txt
-python -m pip check
-```
-
-### 12.3 Discord Bot Fails to Connect
+### 11.1 Discord Bot Fails to Connect
 
 **Possible causes:**
 
@@ -969,7 +812,7 @@ python -m pip check
 - Review application logs.
 - Restart the application.
 
-### 12.4 Bot Is Online but Does Not Respond
+### 11.2 Bot Is Online but Does Not Respond
 
 **Possible causes:**
 
@@ -986,7 +829,7 @@ python -m pip check
 - Verify the `ALLOWED_CHANNEL_IDS` configuration.
 - Restart the application after configuration changes.
 
-### 12.5 Bot Only Returns the Test Mode Response
+### 11.3 Bot Only Returns the Test Mode Response
 
 **Possible cause:**
 
@@ -1002,7 +845,7 @@ TEST_MODE=false
 
 Restart the application.
 
-### 12.6 Ollama Connection Failure
+### 11.4 Ollama Connection Failure
 
 **Possible causes:**
 
@@ -1025,7 +868,7 @@ docker compose ps
 docker compose logs --tail=50
 ```
 
-### 12.7 AI Model Not Found
+### 11.5 AI Model Not Found
 
 **Possible causes:**
 
@@ -1039,7 +882,7 @@ docker compose logs --tail=50
 - Install the required model if necessary.
 - Restart the Discord bot after changing its configuration.
 
-### 12.8 AI Responses Are Slow
+### 11.6 AI Responses Are Slow
 
 **Possible causes:**
 
@@ -1056,7 +899,7 @@ docker compose logs --tail=50
 - Reduce the concurrent request limit if necessary.
 - Evaluate whether the selected model is appropriate for the available hardware.
 
-### 12.9 Request Cooldown Messages
+### 11.7 Request Cooldown Messages
 
 The application intentionally limits how frequently individual users can submit questions.
 
@@ -1064,7 +907,7 @@ Wait for the indicated cooldown period before submitting another question.
 
 Administrators can adjust the `REQUEST_COOLDOWN` environment variable if necessary.
 
-### 12.10 AI Busy Messages
+### 11.8 AI Busy Messages
 
 The application limits the number of simultaneous AI requests to protect server resources.
 
@@ -1072,37 +915,7 @@ Wait for an active request to complete before submitting another question.
 
 Administrators can adjust `MAX_CONCURRENT_REQUESTS` based on available server resources.
 
-### 12.11 Linux Service Fails to Start
-
-Check the service status:
-
-```bash
-sudo systemctl status cpt-help-bot.service
-```
-
-Review recent service logs:
-
-```bash
-sudo journalctl -u cpt-help-bot.service -n 50
-```
-
-Verify the following:
-
-- Service account and group exist.
-- Application directory paths are correct.
-- Python virtual environment exists.
-- Required dependencies are installed.
-- The service account can access the application and `.env` file.
-- The Discord bot token is valid.
-
-After modifying the systemd service configuration, run:
-
-```bash
-sudo systemctl daemon-reload
-sudo systemctl restart cpt-help-bot.service
-```
-
-### 12.12 Additional Troubleshooting
+### 11.9 Additional Troubleshooting
 
 If an issue cannot be resolved:
 
@@ -1114,4 +927,4 @@ If an issue cannot be resolved:
 6. Document the issue and any corrective actions.
 
 Never include confidential credentials in troubleshooting reports, screenshots, or GitHub issues.
-
+```
