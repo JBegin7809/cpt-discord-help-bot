@@ -1,0 +1,41 @@
+services:
+  project_ollama:
+    image: ollama/ollama:latest
+    container_name: project_ollama
+    restart: unless-stopped
+    volumes:
+      - ollama-data:/root/.ollama
+    networks:
+      - llm_project_net
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+            
+  bot:
+    build: .
+    init: true
+    restart: unless-stopped
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: qwen3.5:9b
+    depends_on:
+      - project_ollama
+    networks:
+      - llm_project_net
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  ollama-data:
+
+networks:
+  llm_project_net:
+    name: llm_project_net
+    driver: bridge
