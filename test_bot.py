@@ -19,6 +19,7 @@ from bot import (
     release_active_request, 
     get_allowed_channel_ids,
     is_channel_allowed,
+    get_local_response,
 )
 
 
@@ -103,6 +104,8 @@ async def test_ai_integration():
     # Create a simulated student question
     message = MagicMock()
     message.author = MagicMock()
+    message.author.id = 123456789
+    message.author.bot = False
     message.content = "!ask What is Python?"
     message.channel.send = AsyncMock()
     message.channel.id = 123456789
@@ -112,6 +115,8 @@ async def test_ai_integration():
         patch.object(type(client), "user", new=MagicMock()),
         patch("bot.TEST_MODE", False),
         patch("bot.ALLOWED_CHANNEL_IDS", {123456789}),
+        patch("bot.user_cooldowns", {}),
+        patch("bot.active_requests", set()),
         patch(
             "bot.get_ollama_response",
             return_value="Python is a programming language."
@@ -1448,6 +1453,161 @@ async def test_unauthorized_request_cooldown():
 
     print("PASS: Unauthorized requests do not trigger cooldowns")
 
+# Test standard greeting responses
+def test_local_response_greetings():
+    expected = (
+        "Hello! I'm the CPT Discord Help Bot. "
+        "How can I help you with your coursework today?"
+    )
+
+    for greeting in ["hi", "hello", "hey", "homie"]:
+        assert get_local_response(greeting) == expected
+
+    print("PASS: Local response greetings")
+
+# Test case-insensitive greeting responses
+def test_local_response_case_insensitive():
+    expected = (
+        "Hello! I'm the CPT Discord Help Bot. "
+        "How can I help you with your coursework today?"
+    )
+
+    for greeting in ["HI", "Hello", "HEY", "hElLo"]:
+        assert get_local_response(greeting) == expected
+
+    print("PASS: Local response case-insensitive matching")
+
+# Test greeting responses with trailing punctuation
+def test_local_response_punctuation():
+    expected = (
+        "Hello! I'm the CPT Discord Help Bot. "
+        "How can I help you with your coursework today?"
+    )
+
+    for greeting in ["hi!", "hello?", "hey.", "hello!!!", "hi?!"]:
+        assert get_local_response(greeting) == expected
+
+    print("PASS: Local response punctuation handling")
+
+# Test greeting responses with extra whitespace
+def test_local_response_whitespace():
+    expected = (
+        "Hello! I'm the CPT Discord Help Bot. "
+        "How can I help you with your coursework today?"
+    )
+
+    for greeting in [" hi", "hello ", "  hey  ", "\thi\n", " hi! "]:
+        assert get_local_response(greeting) == expected
+
+    print("PASS: Local response whitespace handling")
+
+# Test thank-you responses
+def test_local_response_thanks():
+    expected = "You're welcome! Happy to help."
+
+    for message in ["thanks", "thank you", "thx", "THANKS!", " Thank you. "]:
+        assert get_local_response(message) == expected
+
+    print("PASS: Local response thank-you messages")
+
+# Test local help instructions
+def test_local_response_help():
+    for message in ["help", "HELP", "help!", " Help? "]:
+        response = get_local_response(message)
+
+        assert response is not None
+        assert "CPT Discord Help Bot - Help" in response
+        assert "!ask" in response
+        assert "What is Python?" in response
+        assert "How do Linux file permissions work?" in response
+        assert "educational guidance" in response
+
+    print("PASS: Local response help instructions")
+
+# Test normal questions that require AI processing
+def test_local_response_normal_questions():
+    questions = [
+        "What is Python?",
+        "How do Linux file permissions work?",
+        "Hi, what is Python?",
+        "Can you help me with Bash?",
+        "Thanks for explaining Python.",
+        "How do I use Git?"
+    ]
+
+    for question in questions:
+        assert get_local_response(question) is None
+
+    print("PASS: Local response normal question handling")
+
+# Test empty and punctuation-only messages
+def test_local_response_empty_input():
+    messages = ["", " ", "   ", "\t", "\n", "!", "???", "..."]
+
+    for message in messages:
+        assert get_local_response(message) is None
+
+    print("PASS: Local response empty input handling")
+
+# Test local response integration without connecting to Discord
+async def test_local_response_integration():
+    message = MagicMock()
+    message.author = MagicMock()
+    message.author.id = 123456789
+    message.author.bot = False
+    message.channel.id = 123456789
+    message.channel.send = AsyncMock()
+    message.content = "!ask hi"
+
+    expected = (
+        "Hello! I'm the CPT Discord Help Bot. "
+        "How can I help you with your coursework today?"
+    )
+
+    with patch("bot.TEST_MODE", False), \
+         patch("bot.ALLOWED_CHANNEL_IDS", {123456789}), \
+         patch("bot.user_cooldowns", {}), \
+         patch("bot.active_requests", set()), \
+         patch("bot.get_ollama_response") as mock_ai:
+
+        await client.on_message(message)
+
+        message.channel.send.assert_awaited_once_with(expected)
+        mock_ai.assert_not_called()
+
+    print("PASS: Local response Discord integration")
+
+# Test local responses while AI request capacity is full
+async def test_local_response_ai_busy():
+    message = MagicMock()
+    message.author = MagicMock()
+    message.author.id = 123456789
+    message.author.bot = False
+    message.channel.id = 123456789
+    message.channel.send = AsyncMock()
+    message.content = "!ask hi"
+
+    expected = (
+        "Hello! I'm the CPT Discord Help Bot. "
+        "How can I help you with your coursework today?"
+    )
+
+    with (
+        patch("bot.TEST_MODE", False),
+        patch("bot.ALLOWED_CHANNEL_IDS", {123456789}),
+        patch("bot.user_cooldowns", {}),
+        patch("bot.MAX_CONCURRENT_REQUESTS", 1),
+        patch("bot.active_requests", {987654321}) as requests,
+        patch("bot.get_ollama_response") as mock_ai
+    ):
+        await client.on_message(message)
+
+        message.channel.send.assert_awaited_once_with(expected)
+        mock_ai.assert_not_called()
+        assert requests == {987654321}
+
+    print("PASS: Local responses work when AI is busy")
+
 # Run all automated tests
 if __name__ == "__main__":
     asyncio.run(test_ask_command())
@@ -1507,3 +1667,13 @@ if __name__ == "__main__":
     test_channel_test_mode_bypass()
     asyncio.run(test_unauthorized_request_integration())
     asyncio.run(test_unauthorized_request_cooldown())
+    test_local_response_greetings()
+    test_local_response_case_insensitive()
+    test_local_response_punctuation()
+    test_local_response_whitespace()
+    test_local_response_thanks()
+    test_local_response_help()
+    test_local_response_normal_questions()
+    test_local_response_empty_input()
+    asyncio.run(test_local_response_integration())
+    asyncio.run(test_local_response_ai_busy())

@@ -449,3 +449,61 @@ The planned UVDesk knowledgebase documentation has been drafted and linked in th
 Actual UVDesk implementation and validation remain pending access to the intended installation.
 
 No application source code changes were made during this documentation phase.
+
+## December 4, 2026 - Local Response Handling
+
+### Changes Implemented
+
+- Added the `get_local_response()` function.
+- Added built-in responses for greetings and thank-you messages.
+- Added usage instructions through the `!ask help` command.
+- Implemented case-insensitive matching.
+- Added trailing punctuation and whitespace handling.
+- Integrated local responses into the Discord message handler.
+- Moved local response processing before the AI availability check.
+- Preserved student request cooldowns and channel restrictions.
+- Prevented unnecessary requests to the Ollama server.
+
+### Issues Identified and Resolved
+
+- Identified a missing return statement in the channel
+  authorization function during regression testing.
+- Restored production-mode channel authorization.
+- Removed an unreachable return statement from the local
+  response function.
+- Improved isolation of the existing AI integration test.
+
+### Automated Testing
+
+Added 10 automated tests covering:
+
+- Standard greetings.
+- Case-insensitive matching.
+- Punctuation handling.
+- Whitespace handling.
+- Thank-you responses.
+- Help instructions.
+- Normal question handling.
+- Empty input handling.
+- Mocked Discord integration.
+- Local responses when AI request capacity is full.
+
+### Test Results
+
+- Total automated tests: 67
+- Passed: 67
+- Failed: 0
+- Pass rate: 100%
+
+### Documentation Updates
+
+- Updated README.md with local response features.
+- Updated deployment-guide.md with local response testing.
+- Added a student support article to uvdesk-knowledgebase.md.
+
+### Outstanding Items
+
+- Complete live Discord testing of local responses.
+- Coordinate changes with Alan before merging.
+- Complete Docker and Ollama integration.
+- Perform final end-to-end testing.

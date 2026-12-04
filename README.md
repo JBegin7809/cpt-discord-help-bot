@@ -43,6 +43,11 @@ Development will begin after the project proposal has been approved.
 - Automatically release active request slots after AI processing.
 - Automated testing to verify bot functionality and error handling.
 - Discord channel restrictions to limit AI requests to authorized channels.
+- Built-in responses for common greetings and thank-you messages.
+- Built-in help instructions using the `!ask help` command.
+- Case-insensitive local responses with punctuation and whitespace handling.
+- Local responses do not require an Ollama connection.
+- Local responses remain available when AI request capacity is full.
 
 ### Optional Features
 

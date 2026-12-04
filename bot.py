@@ -154,8 +154,33 @@ def is_channel_allowed(channel_id):
     if TEST_MODE:
         return True
 
-    # Check whether the channel is authorized
     return channel_id in ALLOWED_CHANNEL_IDS
+
+# Handle common messages without contacting the AI server
+def get_local_response(question):
+    normalized_question = question.strip().lower().rstrip("!?.").strip()
+
+    if normalized_question in {"hi", "hello", "hey", "homie"}:
+        return (
+            "Hello! I'm the CPT Discord Help Bot. "
+            "How can I help you with your coursework today?"
+        )
+
+    if normalized_question in {"thanks", "thank you", "thx"}:
+        return "You're welcome! Happy to help."
+
+    if normalized_question == "help":
+        return (
+            "**CPT Discord Help Bot - Help**\n\n"
+            "Use `!ask` followed by your question.\n\n"
+            "**Examples:**\n"
+            "`!ask What is Python?`\n"
+            "`!ask How do Linux file permissions work?`\n\n"
+            "I provide educational guidance to help you learn "
+            "rather than complete assignments for you."
+        )
+
+    return None
 
 # Check the remaining cooldown time for a student
 def get_remaining_cooldown(user_id):
@@ -419,6 +444,15 @@ async def on_message(message):
             )
             return
 
+        # Check for common messages that do not require AI
+        local_response = get_local_response(question)
+
+        if local_response is not None:
+            record_user_request(user_id)
+            logger.info("Returning a local response")
+            await message.channel.send(local_response)
+            return
+
         # Check AI request availability outside test mode
         if not TEST_MODE:
             accepted, rejection_message = can_accept_request(user_id)
@@ -430,7 +464,7 @@ async def on_message(message):
 
         # Record the accepted request
         record_user_request(user_id)
-
+        
         # Log that a question was received
         logger.info("Received a student question")
 

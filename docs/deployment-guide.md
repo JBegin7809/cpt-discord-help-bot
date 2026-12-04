@@ -411,6 +411,34 @@ Testing mode allows the bot to receive student questions and return a predefined
 
 Channel restrictions and concurrent AI request protection are bypassed during testing mode. Request cooldowns remain active.
 
+#### 6.4.1 Local Response Testing
+
+The bot provides built-in responses to common messages without
+contacting the Ollama server.
+
+| Discord Command | Expected Behavior |
+|---|---|
+| `!ask hi` | Returns a greeting |
+| `!ask hello` | Returns a greeting |
+| `!ask hey` | Returns a greeting |
+| `!ask homie` | Returns a greeting |
+| `!ask thanks` | Returns a thank-you response |
+| `!ask help` | Displays bot usage instructions |
+
+Local responses:
+
+- Work in both test mode and production mode.
+- Do not require an Ollama connection.
+- Remain available when AI request capacity is full.
+- Respect the configured student request cooldown.
+- Respect channel restrictions in production mode.
+- Support capitalization, trailing punctuation, and extra whitespace.
+
+Wait for the configured cooldown period between test messages.
+
+The local response functionality is covered by automated tests,
+including simulated Discord messages and AI availability conditions.
+
 ### 6.5 Production Mode
 
 After verifying Discord connectivity and Ollama availability, configure:
