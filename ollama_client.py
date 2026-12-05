@@ -19,7 +19,7 @@ load_dotenv()
 
 # Ollama configuration
 OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://project_ollama:11434")
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "helpbot")
 
 
 # Create the Ollama API client
@@ -40,12 +40,11 @@ def get_ollama_response(question):
     try:
         response = ollama_client.chat(
             model=OLLAMA_MODEL,
-            messages=[
-                {
-                    "role": "user",
-                    "content": question
-                }
-            ]
+            messages=[{"role": "user", "content": question}],
+            think=False,
+            options={
+                "num_predict": 512
+            }
         )
 
         # Extract the AI response

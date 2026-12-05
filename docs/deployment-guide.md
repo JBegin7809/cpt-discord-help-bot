@@ -539,7 +539,26 @@ This service will now run in the background as long as the system is running. Th
 ```bash
 docker compose down
 ```
+### 8.2 Preparing Model
 
+Install the model of your choice with:
+
+```bash
+docker compose exec project_ollama ollama pull <your model>
+```
+(by default the program is set up to use qwen3.5:9b
+
+Alter the model file located in /modelfiles/helpbot_modelfile.txt. Change the FROM line found at the top:
+
+```plaintext
+FROM <your model>
+```
+
+Run this command to package the model and name it correctly:
+
+```bash
+docker compose exec project_ollama ollama create helpbot -f /modelfile/helpbot_modelfile.txt
+```
 
 ## 9. Application Testing
 
