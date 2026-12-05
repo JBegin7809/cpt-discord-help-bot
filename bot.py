@@ -207,8 +207,11 @@ def record_user_request(user_id):
 intents = discord.Intents.default()
 intents.message_content = True
 
-# Create the Discord bot client
-client = discord.Client(intents=intents)
+# Initialize Discord client with automatic mentions disabled
+client = discord.Client(
+    intents=intents,
+    allowed_mentions=discord.AllowedMentions.none()
+)
 
 # Split long AI responses at natural break points
 def split_message(text, max_length=2000):
@@ -342,7 +345,7 @@ def split_markdown_message(text, max_length=2000):
 
             continue
 
-                # Process regular text and code block content
+        # Process regular text and code block content
         while line:
             remaining = available_space(
                 current_chunk, inside_code_block
@@ -408,8 +411,8 @@ async def on_ready():
 # Event triggered when a message is received in Discord
 @client.event
 async def on_message(message):
-    # Ignore messages sent by the bot itself
-    if message.author == client.user:
+        # Ignore messages sent by this bot or other Discord bots
+    if message.author == client.user or message.author.bot:
         return
 
     # Check if the message starts with the !ask command
@@ -511,7 +514,10 @@ async def on_message(message):
 
 # Start the Discord bot
 if __name__ == "__main__":
-    if not DISCORD_TOKEN:
-        logger.error("DISCORD_TOKEN is not configured in the .env file.")
-    else:
-        client.run(DISCORD_TOKEN)
+    # Validate required Discord configuration
+    if not DISCORD_TOKEN or not DISCORD_TOKEN.strip():
+        logger.error("DISCORD_TOKEN is not configured.")
+        raise SystemExit(1)
+
+    # Connect to Discord
+    client.run(DISCORD_TOKEN)

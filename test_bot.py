@@ -27,6 +27,7 @@ async def test_ask_command():
     # Create a simulated Discord message
     message = MagicMock()
     message.author = MagicMock()
+    message.author.bot = False
     message.content = "!ask What is a Python function?"
     message.channel.send = AsyncMock()
 
@@ -48,6 +49,7 @@ async def test_empty_question():
     # Create a simulated Discord message without a question
     message = MagicMock()
     message.author = MagicMock()
+    message.author.bot = False
     message.content = "!ask"
     message.channel.send = AsyncMock()
 
@@ -68,6 +70,7 @@ async def test_regular_message():
     # Create a regular Discord message
     message = MagicMock()
     message.author = MagicMock()
+    message.author.bot = False
     message.content = "Hello everyone!"
     message.channel.send = AsyncMock()
 
@@ -100,10 +103,35 @@ async def test_bot_own_message():
 
     print("PASS: Bot ignores its own messages")
 
+async def test_other_bot_message():
+    # Create a simulated message from another Discord bot
+    message = MagicMock()
+    message.author = MagicMock()
+    message.author.bot = True
+    message.content = "!ask What is Python?"
+    message.channel.send = AsyncMock()
+
+    # Simulate the bot's identity and mock AI integration
+    with (
+        patch.object(type(client), "user", new=MagicMock()),
+        patch("bot.TEST_MODE", True),
+        patch("bot.get_ollama_response") as mock_ai
+    ):
+        await client.on_message(message)
+
+    # Verify that no Discord response or AI request occurred
+    message.channel.send.assert_not_awaited()
+    mock_ai.assert_not_called()
+
+    print("PASS: Messages from other Discord bots are ignored")
+
+
+
 async def test_ai_integration():
     # Create a simulated student question
     message = MagicMock()
     message.author = MagicMock()
+    message.author.bot = False
     message.author.id = 123456789
     message.author.bot = False
     message.content = "!ask What is Python?"
@@ -135,6 +163,7 @@ async def test_ai_error():
     # Create a simulated student question
     message = MagicMock()
     message.author = MagicMock()
+    message.author.bot = False
     message.content = "!ask What is Python?"
     message.channel.send = AsyncMock()
     message.channel.id = 123456789
@@ -182,6 +211,7 @@ async def test_long_ai_response():
     # Create a simulated student question
     message = MagicMock()
     message.author = MagicMock()
+    message.author.bot = False
     message.content = "!ask Explain Python programming"
     message.channel.send = AsyncMock()
     message.channel.id = 123456789
@@ -210,6 +240,7 @@ async def test_empty_ai_response():
     # Create a simulated student question
     message = MagicMock()
     message.author = MagicMock()
+    message.author.bot = False
     message.content = "!ask What is Python?"
     message.channel.send = AsyncMock()
     message.channel.id = 123456789
@@ -459,6 +490,7 @@ async def test_markdown_integration():
     # Create a simulated Discord message
     message = MagicMock()
     message.author = MagicMock()
+    message.author.bot = False
     message.content = "!ask How does Python print work?"
     message.channel.send = AsyncMock()
     message.channel.id = 123456789
@@ -507,6 +539,7 @@ async def test_typing_indicator():
     # Create a simulated Discord message
     message = MagicMock()
     message.author = MagicMock()
+    message.author.bot = False
     message.content = "!ask What is Python?"
     message.channel.send = AsyncMock()
     message.channel.id = 123456789
@@ -551,6 +584,7 @@ async def test_typing_indicator_error():
     # Create a simulated Discord message
     message = MagicMock()
     message.author = MagicMock()
+    message.author.bot = False
     message.content = "!ask What is Python?"
     message.channel.send = AsyncMock()
     message.channel.id = 123456789
@@ -680,6 +714,7 @@ async def test_cooldown_repeated_request():
     # Create a simulated Discord message
     message = MagicMock()
     message.author = MagicMock()
+    message.author.bot = False
     message.author.id = 1001
     message.content = "!ask What is Python?"
     message.channel.send = AsyncMock()
@@ -720,6 +755,7 @@ async def test_cooldown_rejection_no_reset():
     # Create a simulated Discord message
     message = MagicMock()
     message.author = MagicMock()
+    message.author.bot = False
     message.author.id = 1001
     message.content = "!ask What is Python?"
     message.channel.send = AsyncMock()
@@ -766,6 +802,7 @@ async def test_cooldown_empty_question():
     # Create a simulated Discord message
     message = MagicMock()
     message.author = MagicMock()
+    message.author.bot = False
     message.author.id = 1001
     message.content = "!ask"
     message.channel.send = AsyncMock()
@@ -812,6 +849,7 @@ async def test_cooldown_request_after_expiration():
     # Create a simulated Discord message
     message = MagicMock()
     message.author = MagicMock()
+    message.author.bot = False
     message.author.id = 1001
     message.content = "!ask What is Python?"
     message.channel.send = AsyncMock()
@@ -989,6 +1027,7 @@ async def test_request_busy_response():
     # Create a simulated Discord message
     message = MagicMock()
     message.author = MagicMock()
+    message.author.bot = False
     message.author.id = 1002
     message.content = "!ask What is Python?"
     message.channel.send = AsyncMock()
@@ -1028,6 +1067,7 @@ async def test_request_duplicate_response():
     # Create a simulated Discord message
     message = MagicMock()
     message.author = MagicMock()
+    message.author.bot = False
     message.author.id = 1001
     message.content = "!ask What is Python?"
     message.channel.send = AsyncMock()
@@ -1066,6 +1106,7 @@ async def test_request_cleanup_success():
     # Create a simulated Discord message
     message = MagicMock()
     message.author = MagicMock()
+    message.author.bot = False
     message.author.id = 1001
     message.content = "!ask What is Python?"
     message.channel.send = AsyncMock()
@@ -1120,6 +1161,7 @@ async def test_request_cleanup_failure():
     # Create a simulated Discord message
     message = MagicMock()
     message.author = MagicMock()
+    message.author.bot = False
     message.author.id = 1001
     message.content = "!ask What is Python?"
     message.channel.send = AsyncMock()
@@ -1174,6 +1216,7 @@ async def test_request_cleanup_empty():
     # Create a simulated Discord message
     message = MagicMock()
     message.author = MagicMock()
+    message.author.bot = False
     message.author.id = 1001
     message.content = "!ask What is Python?"
     message.channel.send = AsyncMock()
@@ -1399,6 +1442,7 @@ async def test_unauthorized_request_integration():
     # Create a simulated student question
     message = MagicMock()
     message.author = MagicMock()
+    message.author.bot = False
     message.author.id = 1001
     message.content = "!ask What is Python?"
     message.channel.send = AsyncMock()
@@ -1428,6 +1472,7 @@ async def test_unauthorized_request_cooldown():
     # Create a simulated student question
     message = MagicMock()
     message.author = MagicMock()
+    message.author.bot = False
     message.author.id = 1001
     message.content = "!ask What is Python?"
     message.channel.send = AsyncMock()
@@ -1553,6 +1598,7 @@ def test_local_response_empty_input():
 async def test_local_response_integration():
     message = MagicMock()
     message.author = MagicMock()
+    message.author.bot = False
     message.author.id = 123456789
     message.author.bot = False
     message.channel.id = 123456789
@@ -1581,6 +1627,7 @@ async def test_local_response_integration():
 async def test_local_response_ai_busy():
     message = MagicMock()
     message.author = MagicMock()
+    message.author.bot = False
     message.author.id = 123456789
     message.author.bot = False
     message.channel.id = 123456789
@@ -1610,70 +1657,73 @@ async def test_local_response_ai_busy():
 
 # Run all automated tests
 if __name__ == "__main__":
-    asyncio.run(test_ask_command())
-    asyncio.run(test_empty_question())
-    asyncio.run(test_regular_message())
-    asyncio.run(test_bot_own_message())
-    asyncio.run(test_ai_integration())
-    asyncio.run(test_ai_error())
-    test_split_message()
-    asyncio.run(test_long_ai_response())
-    asyncio.run(test_empty_ai_response())
-    test_split_at_line_break()
-    test_split_at_word_boundary()
-    test_split_message_edge_cases()
-    test_markdown_plain_text()
-    test_markdown_short_code_block()
-    test_markdown_long_code_block()
-    test_markdown_multiple_languages()
-    test_markdown_unclosed_code_block()
-    test_markdown_mixed_content()
-    test_markdown_code_line_preservation()
-    asyncio.run(test_markdown_integration())
-    asyncio.run(test_typing_indicator())
-    asyncio.run(test_typing_indicator_error())
-    test_cooldown_first_request()
-    test_cooldown_active()
-    test_cooldown_expired()
-    test_cooldown_independent_users()
-    asyncio.run(test_cooldown_repeated_request())
-    asyncio.run(test_cooldown_rejection_no_reset())
-    asyncio.run(test_cooldown_empty_question())
-    asyncio.run(test_cooldown_request_after_expiration())
-    test_cooldown_valid_configuration()
-    test_cooldown_invalid_configuration()
-    test_cooldown_missing_configuration()
-    test_request_available()
-    test_request_overlapping()
-    test_request_global_limit()
-    test_request_registration_release()
-    asyncio.run(test_request_busy_response())
-    asyncio.run(test_request_duplicate_response())
-    asyncio.run(test_request_cleanup_success())
-    asyncio.run(test_request_cleanup_failure())
-    asyncio.run(test_request_cleanup_empty())
-    test_max_concurrent_requests_valid()
-    test_max_concurrent_requests_invalid()
-    test_max_concurrent_requests_missing()
-    test_allowed_channel_ids_single()
-    test_allowed_channel_ids_multiple()
-    test_allowed_channel_ids_duplicates()
-    test_allowed_channel_ids_whitespace()
-    test_allowed_channel_ids_invalid()
-    test_allowed_channel_ids_missing()
-    test_authorized_channel_access()
-    test_unauthorized_channel_access()
-    test_empty_channel_configuration()
-    test_channel_test_mode_bypass()
-    asyncio.run(test_unauthorized_request_integration())
-    asyncio.run(test_unauthorized_request_cooldown())
-    test_local_response_greetings()
-    test_local_response_case_insensitive()
-    test_local_response_punctuation()
-    test_local_response_whitespace()
-    test_local_response_thanks()
-    test_local_response_help()
-    test_local_response_normal_questions()
-    test_local_response_empty_input()
-    asyncio.run(test_local_response_integration())
-    asyncio.run(test_local_response_ai_busy())
+    # Establish a consistent default configuration for automated tests
+    with patch("bot.TEST_MODE", True):
+        asyncio.run(test_ask_command())
+        asyncio.run(test_empty_question())
+        asyncio.run(test_regular_message())
+        asyncio.run(test_bot_own_message())
+        asyncio.run(test_other_bot_message())
+        asyncio.run(test_ai_integration())
+        asyncio.run(test_ai_error())
+        test_split_message()
+        asyncio.run(test_long_ai_response())
+        asyncio.run(test_empty_ai_response())
+        test_split_at_line_break()
+        test_split_at_word_boundary()
+        test_split_message_edge_cases()
+        test_markdown_plain_text()
+        test_markdown_short_code_block()
+        test_markdown_long_code_block()
+        test_markdown_multiple_languages()
+        test_markdown_unclosed_code_block()
+        test_markdown_mixed_content()
+        test_markdown_code_line_preservation()
+        asyncio.run(test_markdown_integration())
+        asyncio.run(test_typing_indicator())
+        asyncio.run(test_typing_indicator_error())
+        test_cooldown_first_request()
+        test_cooldown_active()
+        test_cooldown_expired()
+        test_cooldown_independent_users()
+        asyncio.run(test_cooldown_repeated_request())
+        asyncio.run(test_cooldown_rejection_no_reset())
+        asyncio.run(test_cooldown_empty_question())
+        asyncio.run(test_cooldown_request_after_expiration())
+        test_cooldown_valid_configuration()
+        test_cooldown_invalid_configuration()
+        test_cooldown_missing_configuration()
+        test_request_available()
+        test_request_overlapping()
+        test_request_global_limit()
+        test_request_registration_release()
+        asyncio.run(test_request_busy_response())
+        asyncio.run(test_request_duplicate_response())
+        asyncio.run(test_request_cleanup_success())
+        asyncio.run(test_request_cleanup_failure())
+        asyncio.run(test_request_cleanup_empty())
+        test_max_concurrent_requests_valid()
+        test_max_concurrent_requests_invalid()
+        test_max_concurrent_requests_missing()
+        test_allowed_channel_ids_single()
+        test_allowed_channel_ids_multiple()
+        test_allowed_channel_ids_duplicates()
+        test_allowed_channel_ids_whitespace()
+        test_allowed_channel_ids_invalid()
+        test_allowed_channel_ids_missing()
+        test_authorized_channel_access()
+        test_unauthorized_channel_access()
+        test_empty_channel_configuration()
+        test_channel_test_mode_bypass()
+        asyncio.run(test_unauthorized_request_integration())
+        asyncio.run(test_unauthorized_request_cooldown())
+        test_local_response_greetings()
+        test_local_response_case_insensitive()
+        test_local_response_punctuation()
+        test_local_response_whitespace()
+        test_local_response_thanks()
+        test_local_response_help()
+        test_local_response_normal_questions()
+        test_local_response_empty_input()
+        asyncio.run(test_local_response_integration())
+        asyncio.run(test_local_response_ai_busy())
