@@ -3,28 +3,35 @@ services:
     image: ollama/ollama:latest
     container_name: project_ollama
     restart: unless-stopped
+
+    # Verify that the Ollama server is responding
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
     volumes:
       - ollama-data:/root/.ollama
-      - ./modelfiles:/modelfiles
+      # Protect the custom model configuration
+      - ./modelfiles:/modelfiles:ro
     networks:
       - llm_project_net
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
-            
+
   bot:
     build: .
     init: true
     restart: unless-stopped
-    environment:
-      OLLAMA_HOST: ${OLLAMA_HOST}
-      OLLAMA_MODEL: ${OLLAMA_MODEL}
+
+    # Supply runtime configuration without copying credentials into the image
+    env_file:
+      - .env
+
+    # Wait until the Ollama server is healthy
     depends_on:
-      - project_ollama
+      project_ollama:
+        condition: service_healthy
     networks:
       - llm_project_net
     read_only: true

@@ -1,0 +1,39 @@
+# Environment variables and credentials
+.env
+.env.*
+
+# Python virtual environments
+.venv/
+venv/
+
+# Python cache and compiled files
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+.pytest_cache/
+
+# Git repository
+.git/
+.gitignore
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Log files
+**/*.log
+
+# Project documentation
+docs/
+meeting-minutes/
+README.md
+proposal.md
+
+# Automated testing
+test_bot.py
+
+# Ollama model configuration
+modelfiles/
+
+# Project archives
+*.zip
