@@ -5,6 +5,7 @@ services:
     restart: unless-stopped
     volumes:
       - ollama-data:/root/.ollama
+      - ./modelfiles:/modelfiles
     networks:
       - llm_project_net
     deploy:
@@ -20,8 +21,8 @@ services:
     init: true
     restart: unless-stopped
     environment:
-      OLLAMA_URL: http://ollama:11434
-      OLLAMA_MODEL: qwen3.5:9b
+      OLLAMA_HOST: ${OLLAMA_HOST}
+      OLLAMA_MODEL: ${OLLAMA_MODEL}
     depends_on:
       - project_ollama
     networks:
