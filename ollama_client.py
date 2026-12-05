@@ -35,7 +35,7 @@ def get_ollama_response(question):
         logger.warning("No Ollama model has been configured")
         return "The AI model has not been configured yet."
 
- 
+
     # Send the question to Ollama
     try:
         response = ollama_client.chat(
@@ -47,16 +47,27 @@ def get_ollama_response(question):
             }
         )
 
-        # Extract the AI response
+        # Extract and validate the AI response
         answer = response.message.content
 
-        return answer
+        # Handle empty or invalid AI responses
+        if not isinstance(answer, str) or not answer.strip():
+            logger.warning("Ollama returned an empty or invalid response")
+            return "The AI returned an empty response. Please try again."
+
+        return answer.strip()
 
     except ResponseError as error:
         logger.error("Ollama API error: %s", error)
         return "The AI server returned an error. Please try again later."
 
-    except httpx.RequestError as error:
+     # Handle AI request timeouts
+    except httpx.TimeoutException as error:
+        logger.warning("Ollama request timed out: %s", error)
+        return "The AI server took too long to respond. Please try again later."
+
+    # Handle connection and other request errors
+    except (httpx.RequestError, ConnectionError) as error:
         logger.error("Ollama connection error: %s", error)
         return "Unable to connect to the AI server. Please try again later."
 
