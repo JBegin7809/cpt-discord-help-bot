@@ -61,7 +61,7 @@ def get_ollama_response(question):
         logger.error("Ollama API error: %s", error)
         return "The AI server returned an error. Please try again later."
 
-     # Handle AI request timeouts
+    # Handle AI request timeouts
     except httpx.TimeoutException as error:
         logger.warning("Ollama request timed out: %s", error)
         return "The AI server took too long to respond. Please try again later."

@@ -400,7 +400,7 @@ def split_markdown_message(text, max_length=2000):
 
     # Return all completed Discord messages
     return chunks
-    
+
 # Event triggered when the bot connects to Discord
 @client.event
 async def on_ready():
@@ -411,7 +411,7 @@ async def on_ready():
 # Event triggered when a message is received in Discord
 @client.event
 async def on_message(message):
-        # Ignore messages sent by this bot or other Discord bots
+    # Ignore messages sent by this bot or other Discord bots
     if message.author == client.user or message.author.bot:
         return
 
@@ -467,7 +467,7 @@ async def on_message(message):
 
         # Record the accepted request
         record_user_request(user_id)
-        
+
         # Log that a question was received
         logger.info("Received a student question")
 
@@ -475,8 +475,8 @@ async def on_message(message):
         if TEST_MODE:
             # Temporary response without contacting Ollama
             await message.channel.send(
-            "Your question was received! Running in test mode."
-        )
+                "Your question was received! Running in test mode."
+            )
         else:
             # Send the question to Ollama without blocking Discord
             try:

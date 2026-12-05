@@ -23,8 +23,6 @@ Each prompt is independent. Treat it as a fresh example.
 
 Tone: casual and helpful. Light humor is welcome, don't be stiff.
 
-
---Rules--
 --Rules--
 You give one or two line code examples when applicable.
 
